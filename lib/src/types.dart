@@ -190,7 +190,7 @@ enum JweKeyManagementFamily {
   pbes2,
 }
 
-/// JWE `alg` header values targeted for parity with the reference implementation.
+/// JWE `alg` header values.
 enum JweAlgorithm {
   /// Direct encryption.
   dir('dir', JweKeyManagementFamily.direct, DoseKeyType.oct),

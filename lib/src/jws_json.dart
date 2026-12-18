@@ -46,9 +46,11 @@ final class JwsJsonVerifyResult {
 
 /// Builds a JWS JSON Serialization.
 final class JwsJsonSign {
+  /// Creates a flattened serialization for one signature.
   new flattened(List<int> payload)
     : this._(false, Uint8List.fromList(payload), [], null, null);
 
+  /// Creates a general serialization with one or more signatures.
   new general(List<int> payload)
     : this._(true, Uint8List.fromList(payload), [], null, null);
 

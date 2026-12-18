@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dose/src/base64url.dart';
 import 'package:dose/src/binary.dart';
+import 'package:dose/src/ec.dart';
 import 'package:dose/src/errors.dart';
 import 'package:dose/src/keys.dart';
 import 'package:dose/src/types.dart';
@@ -172,22 +173,25 @@ DoseKey _keyFromJson(DoseJson json) {
       if (curve != 'P-256' && curve != 'P-384' && curve != 'P-521') {
         throw JWKInvalid('Unsupported EC curve "$curve"');
       }
-      final x = _requiredBigInt(json, 'x');
-      final y = _requiredBigInt(json, 'y');
+      final size = curveCoordinateSize(curve);
+      final x = _requiredEcInteger(json, 'x', size);
+      final y = _requiredEcInteger(json, 'y', size);
       if (json.containsKey('d')) {
-        return EcPrivateKey(
+        final key = EcPrivateKey(
           curve,
           x,
           y,
-          _requiredBigInt(json, 'd'),
+          _requiredEcInteger(json, 'd', size),
           keyId: keyId,
           algorithm: algorithm,
           use: use,
           keyOps: keyOps,
           certificates: certificates,
         );
+        validateEcPrivateKey(key);
+        return key;
       }
-      return EcPublicKey(
+      final key = EcPublicKey(
         curve,
         x,
         y,
@@ -197,6 +201,8 @@ DoseKey _keyFromJson(DoseJson json) {
         keyOps: keyOps,
         certificates: certificates,
       );
+      validateEcPublicKey(key);
+      return key;
     case DoseKeyType.okp:
       final curve = _requiredString(json, 'crv');
       if (curve != 'Ed25519' && curve != 'X25519') {
@@ -273,6 +279,14 @@ BigInt _requiredBigInt(DoseJson json, String name) {
     throw JWKInvalid('JWK "$name" must not be empty');
   }
   return bigIntFromBytes(value);
+}
+
+BigInt _requiredEcInteger(DoseJson json, String name, int size) {
+  final encoded = _requiredString(json, name);
+  if (encoded.length != (size * 8 + 5) ~/ 6) {
+    throw JWKInvalid('JWK "$name" must encode exactly $size bytes');
+  }
+  return bigIntFromBytes(_requiredBytes(json, name));
 }
 
 BigInt? _optionalBigInt(DoseJson json, String name) {

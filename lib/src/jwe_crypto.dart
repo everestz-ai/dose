@@ -3,6 +3,8 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:dose/src/errors.dart';
+import 'package:dose/src/jwk.dart';
 import 'package:dose/src/keys.dart';
 import 'package:dose/src/types.dart';
 
@@ -69,6 +71,9 @@ abstract interface class JweCryptoBackend {
   });
 
   /// Recovers the content-encryption key for a recipient.
+  ///
+  /// This is a backend primitive. Use `Jwe.decrypt` for untrusted tokens to
+  /// authenticate the content and receive uniform decryption failures.
   Future<Uint8List> decryptKey({
     required JweAlgorithm algorithm,
     required JweEncryption encryption,
@@ -95,4 +100,26 @@ abstract interface class JweCryptoBackend {
     required Uint8List iv,
     required Uint8List tag,
   });
+}
+
+/// Reads a public EC JWK from an ECDH-ES header.
+EcPublicKey ecdhEphemeralKey(Object? value, String expectedCurve) {
+  if (value is! Map<Object?, Object?>) {
+    throw const JWEInvalid('ECDH-ES requires an "epk" header');
+  }
+  final json = <String, Object?>{};
+  for (final entry in value.entries) {
+    final name = entry.key;
+    if (name is! String) {
+      throw const JWEInvalid('JWK member names must be strings');
+    }
+    json[name] = entry.value;
+  }
+  if (json['kty'] != 'EC' || json.containsKey('d')) {
+    throw const JWEInvalid('ECDH "epk" must be an EC public key');
+  }
+  if (json['crv'] != expectedCurve) {
+    throw const JWEInvalid('ECDH "epk" curve does not match the key');
+  }
+  return Jwk.fromJson(json).toKey() as EcPublicKey;
 }

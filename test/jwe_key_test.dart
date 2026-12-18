@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 
 void main() {
   test(
-    'accepts private RSA keys for encryption and keys without factors',
+    'RSA-OAEP interoperates across backends with full or minimal private keys',
     () async {
       final pair = await generateKeyPair(JwsAlgorithm.rs256);
       final full = pair.privateKey as RsaPrivateKey;
@@ -15,10 +15,13 @@ void main() {
         full.privateExponent,
       );
 
-      for (final backend in <JweCryptoBackend>[
-        WebCryptoBackend(),
-        PointyCastleCryptoBackend(),
-      ]) {
+      final webCrypto = WebCryptoBackend();
+      final pointyCastle = PointyCastleCryptoBackend();
+      for (final (encryptBackend, decryptBackend)
+          in <(JweCryptoBackend, JweCryptoBackend)>[
+            (webCrypto, pointyCastle),
+            (pointyCastle, webCrypto),
+          ]) {
         for (final algorithm in [
           JweAlgorithm.rsaOaep,
           JweAlgorithm.rsaOaep256,
@@ -30,16 +33,18 @@ void main() {
             key: pair.privateKey,
             algorithm: algorithm,
             encryption: JweEncryption.a256gcm,
-            backend: backend,
+            backend: encryptBackend,
           );
-          final result = await Jwe.decrypt(
-            token,
-            key: minimal,
-            algorithms: {algorithm},
-            encryptions: {JweEncryption.a256gcm},
-            backend: backend,
-          );
-          expect(utf8.decode(result.plaintext), 'hello');
+          for (final key in [full, minimal]) {
+            final result = await Jwe.decrypt(
+              token,
+              key: key,
+              algorithms: {algorithm},
+              encryptions: {JweEncryption.a256gcm},
+              backend: decryptBackend,
+            );
+            expect(utf8.decode(result.plaintext), 'hello');
+          }
         }
       }
     },

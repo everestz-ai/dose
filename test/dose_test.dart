@@ -21,7 +21,8 @@ void main() {
     test('verifies the standard jwt.io example', () async {
       const token =
           'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'
-          'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.'
+          'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiw'
+          'iaWF0IjoxNTE2MjM5MDIyfQ.'
           'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
 
       final result = await jwtVerify(token, key: key);
@@ -45,7 +46,8 @@ void main() {
       expect(
         token,
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'
-        'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.'
+        'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiw'
+        'iaWF0IjoxNTE2MjM5MDIyfQ.'
         'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
       );
     });

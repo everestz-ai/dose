@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:dose/src/base64url.dart';
 import 'package:dose/src/binary.dart';
 import 'package:dose/src/crypto_backend.dart';
+import 'package:dose/src/ec.dart';
 import 'package:dose/src/errors.dart';
 import 'package:dose/src/jwe_crypto.dart';
 import 'package:dose/src/jwe_crypto_helpers.dart';
@@ -404,23 +405,21 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
         _checkDirectKey(secret, encryption);
         return secret.bytes;
       case JweKeyManagementFamily.rsaOaep:
-        if (encryptedKey.isEmpty) {
-          throw const JWEInvalid('RSA-OAEP encrypted key is missing');
+        final rsaKey = _jweRsaPrivate(key);
+        if (rsaKey.exponentP == null ||
+            rsaKey.exponentQ == null ||
+            rsaKey.coefficient == null) {
+          return rsaOaepDecrypt(
+            hashBits: rsaOaepHashBits(algorithm),
+            key: rsaKey,
+            ciphertext: encryptedKey,
+            cekLength: encryption.cekBits ~/ 8,
+            randomBytes: randomBytes,
+          );
         }
         try {
-          final rsaKey = _jweRsaPrivate(key);
-          if (rsaKey.primeP == null || rsaKey.primeQ == null) {
-            return rsaOaepDecrypt(
-              hashBits: _jweHashBits(algorithm),
-              modulus: rsaKey.modulus,
-              privateExponent: rsaKey.privateExponent,
-              ciphertext: encryptedKey,
-            );
-          }
           final privateKey = await _rsaOaepPrivateKey(algorithm, rsaKey);
           return await privateKey.decryptBytes(encryptedKey);
-        } on DoseError {
-          rethrow;
         } on Object {
           throw const JWEDecryptionFailed();
         }
@@ -696,7 +695,7 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
     required bool direct,
   }) async {
     final privateKey = _jweEcPrivate(key);
-    final ephemeral = _ecdhEphemeralKey(header['epk'], privateKey.curve);
+    final ephemeral = ecdhEphemeralKey(header['epk'], privateKey.curve);
     final cryptoPrivate = await _ecdhPrivateKey(privateKey);
     final cryptoEphemeral = await _ecdhPublicKey(ephemeral);
     final length = curveCoordinateSize(privateKey.curve) * 8;
@@ -725,6 +724,7 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
   }
 
   Future<webcrypto.EcdhPrivateKey> _ecdhPrivateKey(EcPrivateKey key) {
+    validateEcPrivateKey(key);
     return _cached(key, 'jwe-ecdh-private:${key.curve}', () {
       return webcrypto.EcdhPrivateKey.importJsonWebKey(
         _jwkForEcdh(key, includePrivate: true),
@@ -734,6 +734,7 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
   }
 
   Future<webcrypto.EcdhPublicKey> _ecdhPublicKey(EcPublicKey key) {
+    validateEcPublicKey(key);
     return _cached(key, 'jwe-ecdh-public:${key.curve}', () {
       return webcrypto.EcdhPublicKey.importJsonWebKey(
         _jwkForEcdh(key, includePrivate: false),
@@ -778,28 +779,6 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
       'x': jwk['x'],
       'y': jwk['y'],
     };
-  }
-
-  EcPublicKey _ecdhEphemeralKey(Object? value, String expectedCurve) {
-    if (value is! Map) {
-      throw const JWEInvalid('ECDH-ES requires an "epk" header');
-    }
-    final json = <String, Object?>{};
-    for (final entry in value.entries) {
-      if (entry.key is! String) {
-        throw const JWEInvalid('JWK member names must be strings');
-      }
-      json[entry.key as String] = entry.value;
-    }
-    final jwk = Jwk.fromJson(json);
-    final key = jwk.toKey();
-    if (key is! EcPublicKey || key.isPrivate) {
-      throw const JWEInvalid('ECDH "epk" must be an EC public key');
-    }
-    if (key.curve != expectedCurve) {
-      throw const JWKInvalid('ECDH "epk" curve does not match the key');
-    }
-    return key;
   }
 
   Future<JweContentCiphertext> _encryptCbcHmac(
@@ -904,9 +883,7 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
     if (key is! RsaPublicKey) {
       throw const JWKInvalid('JWE algorithm requires an RSA public key');
     }
-    if (key.modulusBits < 2048) {
-      throw const JWKInvalid('RSA keys must be at least 2048 bits');
-    }
+    validateRsaOaepPublicKey(key);
     return key;
   }
 
@@ -914,9 +891,7 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
     if (key is! RsaPrivateKey) {
       throw const JWKInvalid('JWE decryption requires an RSA private key');
     }
-    if (key.modulusBits < 2048) {
-      throw const JWKInvalid('RSA keys must be at least 2048 bits');
-    }
+    validateRsaOaepPrivateKey(key);
     return key;
   }
 
@@ -1013,14 +988,6 @@ final class WebCryptoBackend implements CryptoBackend, JweCryptoBackend {
       _ => throw const DoseNotSupported('Unsupported RSA-OAEP algorithm'),
     };
   }
-
-  int _jweHashBits(JweAlgorithm algorithm) => switch (algorithm) {
-    JweAlgorithm.rsaOaep => 160,
-    JweAlgorithm.rsaOaep256 => 256,
-    JweAlgorithm.rsaOaep384 => 384,
-    JweAlgorithm.rsaOaep512 => 512,
-    _ => throw const DoseNotSupported('Unsupported RSA-OAEP algorithm'),
-  };
 
   webcrypto.Hash _hashForBits(int bits) => switch (bits) {
     256 => webcrypto.Hash.sha256,

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dose/src/base64url.dart';
 import 'package:dose/src/binary.dart';
+import 'package:dose/src/ec.dart';
 import 'package:dose/src/errors.dart';
 import 'package:dose/src/jwe_crypto.dart';
 import 'package:dose/src/jwe_crypto_helpers.dart';
@@ -503,20 +504,13 @@ final class PointyCastleCryptoBackend
         }
         return secret.bytes;
       case JweKeyManagementFamily.rsaOaep:
-        if (encryptedKey.isEmpty) {
-          throw const JWEInvalid('RSA-OAEP encrypted key is missing');
-        }
-        try {
-          return _rsaOaepDecrypt(
-            algorithm,
-            _jweRsaPrivate(key),
-            encryptedKey,
-          );
-        } on DoseError {
-          rethrow;
-        } on Object {
-          throw const JWEDecryptionFailed();
-        }
+        return rsaOaepDecrypt(
+          hashBits: rsaOaepHashBits(algorithm),
+          key: _jweRsaPrivate(key),
+          ciphertext: encryptedKey,
+          cekLength: encryption.cekBits ~/ 8,
+          randomBytes: randomBytes,
+        );
       case JweKeyManagementFamily.ecdhEs:
         return await _ecdhDecrypt(
           algorithm,
@@ -679,7 +673,7 @@ final class PointyCastleCryptoBackend
     required bool direct,
   }) async {
     final privateKey = _jweEcPrivate(key);
-    final ephemeral = _ecdhEphemeralKey(header['epk'], privateKey.curve);
+    final ephemeral = ecdhEphemeralKey(header['epk'], privateKey.curve);
     final sharedSecret = _ecdhSecret(privateKey, ephemeral);
     final keyBits = direct ? encryption.cekBits : algorithm.keyBits;
     final derived = concatKdf(
@@ -705,41 +699,16 @@ final class PointyCastleCryptoBackend
     if (privateKey.curve != publicKey.curve) {
       throw const JWKInvalid('ECDH keys must use the same curve');
     }
-    final parameters = ECDomainParameters(
-      pointyCastleCurveName(privateKey.curve),
-    );
+    final parameters = ecDomain(privateKey.curve);
+    final point = validateEcPoint(publicKey, parameters);
+    validateEcPrivateKey(privateKey);
     final private = ECPrivateKey(privateKey.privateExponent, parameters);
-    final public = ECPublicKey(
-      parameters.curve.createPoint(publicKey.x, publicKey.y),
-      parameters,
-    );
+    final public = ECPublicKey(point, parameters);
     final agreement = ECDHBasicAgreement()..init(private);
     return fixedLengthSecret(
       agreement.calculateAgreement(public),
       curveCoordinateSize(privateKey.curve),
     );
-  }
-
-  EcPublicKey _ecdhEphemeralKey(Object? value, String expectedCurve) {
-    if (value is! Map) {
-      throw const JWEInvalid('ECDH-ES requires an "epk" header');
-    }
-    final json = <String, Object?>{};
-    for (final entry in value.entries) {
-      if (entry.key is! String) {
-        throw const JWEInvalid('JWK member names must be strings');
-      }
-      json[entry.key as String] = entry.value;
-    }
-    final jwk = Jwk.fromJson(json);
-    final key = jwk.toKey();
-    if (key is! EcPublicKey || key.isPrivate) {
-      throw const JWEInvalid('ECDH "epk" must be an EC public key');
-    }
-    if (key.curve != expectedCurve) {
-      throw const JWKInvalid('ECDH "epk" curve does not match the key');
-    }
-    return key;
   }
 
   Uint8List _pbes2Key(
@@ -781,42 +750,6 @@ final class PointyCastleCryptoBackend
       );
     return Uint8List.fromList(cipher.process(plaintext));
   }
-
-  Uint8List _rsaOaepDecrypt(
-    JweAlgorithm algorithm,
-    RsaPrivateKey key,
-    Uint8List ciphertext,
-  ) {
-    if (key.primeP == null || key.primeQ == null) {
-      return rsaOaepDecrypt(
-        hashBits: _oaepHashBits(algorithm),
-        modulus: key.modulus,
-        privateExponent: key.privateExponent,
-        ciphertext: ciphertext,
-      );
-    }
-    final cipher = _oaepCipher(algorithm)
-      ..init(
-        false,
-        PrivateKeyParameter<RSAPrivateKey>(
-          RSAPrivateKey(
-            key.modulus,
-            key.privateExponent,
-            key.primeP,
-            key.primeQ,
-          ),
-        ),
-      );
-    return Uint8List.fromList(cipher.process(ciphertext));
-  }
-
-  int _oaepHashBits(JweAlgorithm algorithm) => switch (algorithm) {
-    JweAlgorithm.rsaOaep => 160,
-    JweAlgorithm.rsaOaep256 => 256,
-    JweAlgorithm.rsaOaep384 => 384,
-    JweAlgorithm.rsaOaep512 => 512,
-    _ => throw const DoseNotSupported('Unsupported RSA-OAEP algorithm'),
-  };
 
   OAEPEncoding _oaepCipher(JweAlgorithm algorithm) {
     final engine = RSAEngine();
@@ -903,9 +836,7 @@ final class PointyCastleCryptoBackend
     if (key is! RsaPublicKey) {
       throw const JWKInvalid('JWE algorithm requires an RSA public key');
     }
-    if (key.modulusBits < 2048) {
-      throw const JWKInvalid('RSA keys must be at least 2048 bits');
-    }
+    validateRsaOaepPublicKey(key);
     return key;
   }
 
@@ -913,9 +844,7 @@ final class PointyCastleCryptoBackend
     if (key is! RsaPrivateKey) {
       throw const JWKInvalid('JWE decryption requires an RSA private key');
     }
-    if (key.modulusBits < 2048) {
-      throw const JWKInvalid('RSA keys must be at least 2048 bits');
-    }
+    validateRsaOaepPrivateKey(key);
     return key;
   }
 

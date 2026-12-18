@@ -1,3 +1,12 @@
+## 0.1.1
+
+- Validate EC JWK coordinates and private scalars, and validate peer public
+  points before ECDH on both backends.
+- Report JWE key-recovery and content-authentication failures uniformly. Use
+  a random fallback key to attempt content authentication after failed unwraps.
+- Blind portable RSA-OAEP private operations and check OAEP padding without
+  an early exit on the first decoded byte.
+
 ## 0.1.0
 
 - Added compact JWS signing and verification for HMAC, RSA PKCS#1 v1.5, RSA-PSS,

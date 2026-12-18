@@ -2,7 +2,7 @@ name: dose
 description: >-
   Fast, cross-platform JWS, JWE, JWT, JWK, and JWKS for Dart and Flutter,
   with WebCrypto and a pure-Dart backend.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/everestz-ai/dose
 
 topics:

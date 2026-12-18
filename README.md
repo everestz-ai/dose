@@ -16,6 +16,17 @@ backend. Benchmarks compare it directly with Dart `jose` and
 > production authentication or encryption flows without an independent security
 > review.
 
+EC keys are checked for curve membership, coordinate range and length, and
+private/public consistency before ECDH. JWE encrypted-key recovery failures and
+content-authentication failures both surface as `JWEDecryptionFailed`, so
+callers cannot distinguish an invalid encrypted key from a bad ciphertext or
+authentication tag.
+
+RSA-OAEP uses the native WebCrypto path when complete RSA private parameters
+are available. Keys containing only `n`, `e`, and `d` use the blinded portable
+implementation; its timing behavior and the other custom constructions still
+require independent cryptographic review.
+
 ## Features
 
 - **Compact JWS** — sign and verify arbitrary payloads with HMAC, RSA
@@ -39,7 +50,8 @@ backend. Benchmarks compare it directly with Dart `jose` and
 - **Key generation** — cryptographically secure symmetric secrets and RSA/EC
   key pairs.
 - **Safety controls** — typed errors with stable codes, algorithm allowlists,
-  and key metadata enforcement.
+  key metadata enforcement, EC/RSA parameter validation, and uniform JWE
+  decryption/authentication failures.
 - **Cross-platform crypto** — WebCrypto by default (BoringSSL on native,
   browser Web Crypto on the web), with a pure-Dart PointyCastle backend.
 
@@ -49,7 +61,7 @@ EdDSA and PEM/DER key formats are still being implemented.
 
 ```yaml
 dependencies:
-  dose: ^0.1.0
+  dose: ^0.1.1
 ```
 
 ```sh
@@ -108,9 +120,9 @@ algorithm. `JweJsonEncrypt` provides flattened and general JSON encryption,
 while `JwsJsonSign` and `jwsJsonVerify` provide JWS JSON serialization.
 
 Integration guides and API examples live in the agent skill:
-[skills/dose/SKILL.md](skills/dose/SKILL.md). It covers JWT/JWS signing and
-verification, key generation, JWK import/export, remote JWKS, claim validation,
-error handling, and security guidance.
+[skills/dose-setup/SKILL.md](skills/dose-setup/SKILL.md). It covers JWT/JWS
+signing and verification, key generation, JWK import/export, remote JWKS, claim
+validation, error handling, and security guidance.
 
 ## Development
 

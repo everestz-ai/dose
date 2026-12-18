@@ -66,20 +66,26 @@ dart build cli -t benchmark/jwe_benchmark.dart -o build/jwe_bench
 On Windows, run `build\jwe_bench\bundle\bin\jwe_benchmark.exe`. Results are
 written to `benchmark/results_jwe.json` and `benchmark/RESULTS_JWE.md`.
 
-Reference results (AOT, same machine as below):
+Reference results (AOT, Windows x64, December 2026):
 
 | Algorithm | Operation | dose ops/s | jose (Dart) ops/s | dose / jose |
 |---|---|---:|---:|---:|
-| dir+A128GCM | encrypt | 140,334 | 11,477 | 12.23x |
-| dir+A128GCM | decrypt | 229,022 | 12,462 | 18.38x |
-| dir+A128CBC-HS256 | encrypt | 85,147 | 37,486 | 2.27x |
-| dir+A128CBC-HS256 | decrypt | 98,572 | 39,709 | 2.48x |
-| A256KW+A256GCM | encrypt | 37,292 | 8,321 | 4.48x |
-| A256KW+A256GCM | decrypt | 43,608 | 8,570 | 5.09x |
-| RSA-OAEP-256+A256GCM | encrypt | 42,565 | 5,413 | 7.86x |
-| RSA-OAEP-256+A256GCM | decrypt | 2,718 | 623 | 4.36x |
-| RSA-OAEP+A128CBC-HS256 | encrypt | 35,379 | 9,915 | 3.57x |
-| RSA-OAEP+A128CBC-HS256 | decrypt | 2,663 | 652 | 4.08x |
+| dir+A128GCM | encrypt | 138,773 | 11,584 | 11.98x |
+| dir+A128GCM | decrypt | 160,034 | 12,678 | 12.62x |
+| dir+A128CBC-HS256 | encrypt | 83,344 | 32,537 | 2.56x |
+| dir+A128CBC-HS256 | decrypt | 80,487 | 37,017 | 2.17x |
+| A256KW+A256GCM | encrypt | 34,579 | 8,132 | 4.25x |
+| A256KW+A256GCM | decrypt | 37,541 | 8,467 | 4.43x |
+| RSA-OAEP-256+A256GCM | encrypt | 42,021 | 5,175 | 8.12x |
+| RSA-OAEP-256+A256GCM | decrypt | 2,468 | 618 | 3.99x |
+| RSA-OAEP+A128CBC-HS256 | encrypt | 33,074 | 9,622 | 3.44x |
+| RSA-OAEP+A128CBC-HS256 | decrypt | 2,500 | 622 | 4.02x |
+
+A separate three-run before/after comparison of the P0 security remediation
+found median throughput changes between -2.8% and +0.8%, within normal
+run-to-run variation. This benchmark uses the default WebCrypto backend; it
+does not benchmark ECDH, PBES2, or the portable RSA path used when only
+`n`/`e`/`d` are available.
 
 ## Remote JWKS microbenchmark
 

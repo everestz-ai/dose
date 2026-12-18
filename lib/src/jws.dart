@@ -151,6 +151,7 @@ Future<CompactVerifyResult> verifyCompact(
   backend: backend,
 );
 
+/// Reads the JWS algorithm from a JOSE header.
 JwsAlgorithm jwsAlgorithmFromHeader(DoseHeader header) {
   final name = header['alg'];
   if (name is! String || name.isEmpty) {
@@ -163,6 +164,7 @@ JwsAlgorithm jwsAlgorithmFromHeader(DoseHeader header) {
   return algorithm;
 }
 
+/// Parses a decoded JWS protected header.
 DoseHeader jwsParseHeader(Uint8List bytes) {
   try {
     return decodeDoseJsonObject(bytes);
@@ -171,6 +173,7 @@ DoseHeader jwsParseHeader(Uint8List bytes) {
   }
 }
 
+/// Base64url-decodes a JWS segment, reporting failures as [JWSInvalid].
 Uint8List jwsDecodeSegment(String value, String label) {
   try {
     return decodeBase64Url(value);
@@ -179,6 +182,7 @@ Uint8List jwsDecodeSegment(String value, String label) {
   }
 }
 
+/// Checks JWS payload encoding and critical-header extensions.
 void jwsValidateHeader(
   DoseHeader header, {
   Map<String, bool>? recognizedCrit,
@@ -222,6 +226,7 @@ void jwsValidateHeader(
   }
 }
 
+/// Checks that a key can be used to sign with the selected JWS algorithm.
 void jwsCheckSigningKey(DoseKey key, JwsAlgorithm algorithm) {
   _checkKeyMetadata(key, algorithm, signing: true);
   if (algorithm.keyType == DoseKeyType.oct) {
@@ -233,6 +238,7 @@ void jwsCheckSigningKey(DoseKey key, JwsAlgorithm algorithm) {
   }
 }
 
+/// Checks that a key can verify signatures for the selected JWS algorithm.
 void jwsCheckVerificationKey(DoseKey key, JwsAlgorithm algorithm) {
   _checkKeyMetadata(key, algorithm, signing: false);
   if (key.keyType != algorithm.keyType) {

@@ -418,6 +418,10 @@ subclass. Other common codes include `ERR_JWS_INVALID`, `ERR_JWE_INVALID`,
 `ERR_JWKS_MULTIPLE_MATCHING_KEYS`, `ERR_JWKS_TIMEOUT`, and
 `ERR_DOSE_NOT_SUPPORTED`.
 
+Treat `JWEDecryptionFailed` as a single authentication failure: it covers
+encrypted-key recovery as well as content-authentication errors. Use
+`Jwe.decrypt` for untrusted JWE inputs.
+
 `decodeJwt` and `decodeProtectedHeader` do not verify signatures, decrypt
 content, or validate claims. Never use their output for authorization
 decisions.

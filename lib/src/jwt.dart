@@ -393,6 +393,7 @@ Future<JwtVerifyResult> jwtVerify(
   );
 }
 
+/// Decrypts a compact JWE and validates the resulting JWT claims.
 Future<JwtDecryptResult> jwtDecrypt(
   String token, {
   required Set<JweAlgorithm> algorithms,
@@ -732,7 +733,8 @@ String _normalizeMediaType(String value) {
 int _durationSeconds(String value) {
   final match = RegExp(
     r'^([+-])?\s*(\d+(?:\.\d+)?)\s*'
-    '(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)'
+    '(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|'
+    'days?|d|weeks?|w|years?|yrs?|y)'
     r'(?:\s+(ago|from now))?$',
     caseSensitive: false,
   ).firstMatch(value);

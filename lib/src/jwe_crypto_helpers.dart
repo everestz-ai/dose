@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dose/src/binary.dart';
 import 'package:dose/src/errors.dart';
+import 'package:dose/src/keys.dart';
+import 'package:dose/src/types.dart';
 import 'package:pointycastle/export.dart';
 
 /// AES key wrap (RFC 3394).
@@ -84,83 +86,116 @@ Uint8List aesKeyUnwrap(Uint8List kek, Uint8List wrapped) {
   return r;
 }
 
-/// Decrypts an RSAES-OAEP ciphertext using an RSA private key.
+/// Checks the RSA public parameters before using them for JWE.
+void validateRsaOaepPublicKey(RsaPublicKey key) {
+  if (key.modulusBits < 2048) {
+    throw const JWKInvalid('RSA keys must be at least 2048 bits');
+  }
+  if (key.modulus.isNegative ||
+      key.modulus.isEven ||
+      key.exponent <= BigInt.one ||
+      key.exponent.isEven ||
+      key.exponent >= key.modulus) {
+    throw const JWKInvalid('Invalid RSA public parameters');
+  }
+}
+
+/// Checks the RSA private parameters, including any supplied CRT values.
+void validateRsaOaepPrivateKey(RsaPrivateKey key) {
+  validateRsaOaepPublicKey(key);
+  final d = key.privateExponent;
+  if (d <= BigInt.one || d >= key.modulus || d.isEven) {
+    throw const JWKInvalid('Invalid RSA private exponent');
+  }
+  final p = key.primeP;
+  final q = key.primeQ;
+  if (p == null && q == null) {
+    if (key.exponentP != null ||
+        key.exponentQ != null ||
+        key.coefficient != null) {
+      throw const JWKInvalid('RSA CRT parameters require both factors');
+    }
+    return;
+  }
+  if (p == null ||
+      q == null ||
+      p <= BigInt.two ||
+      q <= BigInt.two ||
+      p.isEven ||
+      q.isEven ||
+      p == q ||
+      p * q != key.modulus) {
+    throw const JWKInvalid('Invalid RSA factors');
+  }
+  final pMinusOne = p - BigInt.one;
+  final qMinusOne = q - BigInt.one;
+  final ed = key.exponent * d;
+  final qi = key.coefficient;
+  if (ed % pMinusOne != BigInt.one ||
+      ed % qMinusOne != BigInt.one ||
+      (key.exponentP != null && key.exponentP != d % pMinusOne) ||
+      (key.exponentQ != null && key.exponentQ != d % qMinusOne) ||
+      (qi != null &&
+          (qi <= BigInt.zero || qi >= p || (q * qi) % p != BigInt.one))) {
+    throw const JWKInvalid('Inconsistent RSA private parameters');
+  }
+}
+
+/// Returns the hash output size for the RSA-OAEP algorithm.
+int rsaOaepHashBits(JweAlgorithm algorithm) => switch (algorithm) {
+  JweAlgorithm.rsaOaep => 160,
+  JweAlgorithm.rsaOaep256 => 256,
+  JweAlgorithm.rsaOaep384 => 384,
+  JweAlgorithm.rsaOaep512 => 512,
+  _ => throw const DoseNotSupported('Unsupported RSA-OAEP algorithm'),
+};
+
+/// Decrypts an RSAES-OAEP ciphertext using blinded portable RSA.
 Uint8List rsaOaepDecrypt({
   required int hashBits,
-  required BigInt modulus,
-  required BigInt privateExponent,
+  required RsaPrivateKey key,
   required Uint8List ciphertext,
-  BigInt? primeP,
-  BigInt? primeQ,
+  required int cekLength,
+  required Uint8List Function(int) randomBytes,
 }) {
-  if (primeP == null || primeQ == null) {
-    return _oaepDecryptRaw(
-      hashBits: hashBits,
-      modulus: modulus,
-      privateExponent: privateExponent,
-      ciphertext: ciphertext,
-    );
-  }
-  final engine = RSAEngine();
-  final cipher = switch (hashBits) {
-    160 => OAEPEncoding.withSHA1(engine),
-    256 => OAEPEncoding.withSHA256(engine),
-    384 => OAEPEncoding.withCustomDigest(SHA384Digest.new, engine),
-    512 => OAEPEncoding.withSHA512(engine),
-    _ => throw const DoseNotSupported('Unsupported RSA-OAEP hash'),
-  };
-  try {
-    cipher.init(
-      false,
-      PrivateKeyParameter<RSAPrivateKey>(
-        RSAPrivateKey(modulus, privateExponent, primeP, primeQ),
-      ),
-    );
-    return Uint8List.fromList(cipher.process(ciphertext));
-  } on Object {
+  final modulus = key.modulus;
+  final k = (key.modulusBits + 7) ~/ 8;
+  if (ciphertext.length != k) {
     throw const JWEDecryptionFailed();
   }
+  final c = bigIntFromBytes(ciphertext);
+  if (c == BigInt.zero || c >= modulus) {
+    throw const JWEDecryptionFailed();
+  }
+
+  // Use a fresh blinding factor for every private operation. Dart BigInt
+  // arithmetic is variable-time; prefer the native backend where available.
+  BigInt factor;
+  do {
+    final bytes = randomBytes(k);
+    bytes[0] &= 0xff >> (k * 8 - key.modulusBits);
+    factor = bigIntFromBytes(bytes);
+  } while (factor <= BigInt.one ||
+      factor >= modulus ||
+      factor.gcd(modulus) != BigInt.one);
+  final blinded = (c * factor.modPow(key.exponent, modulus)) % modulus;
+  final blindedMessage = blinded.modPow(key.privateExponent, modulus);
+  if (blindedMessage.modPow(key.exponent, modulus) != blinded) {
+    throw const JWEDecryptionFailed();
+  }
+  var message = (blindedMessage * factor.modInverse(modulus)) % modulus;
+  final encoded = Uint8List(k);
+  final byteMask = BigInt.from(0xff);
+  for (var i = k - 1; i >= 0; i--) {
+    encoded[i] = (message & byteMask).toInt();
+    message >>= 8;
+  }
+  return _oaepDecode(encoded, hashBits, cekLength);
 }
 
-Uint8List _oaepDecryptRaw({
-  required int hashBits,
-  required BigInt modulus,
-  required BigInt privateExponent,
-  required Uint8List ciphertext,
-}) {
-  try {
-    final k = (modulus.bitLength + 7) ~/ 8;
-    if (ciphertext.length != k) {
-      throw const JWEDecryptionFailed();
-    }
-    final c = bigIntFromBytes(ciphertext);
-    if (c >= modulus) {
-      throw const JWEDecryptionFailed();
-    }
-    final encoded = bigIntToFixedLength(
-      c.modPow(privateExponent, modulus),
-      k,
-    );
-    return _oaepDecode(encoded, hashBits);
-  } on DoseError {
-    rethrow;
-  } on Object {
-    throw const JWEDecryptionFailed();
-  }
-}
-
-Uint8List _oaepDecode(Uint8List encoded, int hashBits) {
-  final hashLength = switch (hashBits) {
-    160 => 20,
-    256 => 32,
-    384 => 48,
-    512 => 64,
-    _ => throw const DoseNotSupported('Unsupported RSA-OAEP hash'),
-  };
-  if (encoded.length < 2 * hashLength + 2) {
-    throw const JWEDecryptionFailed();
-  }
-  if (encoded[0] != 0) {
+Uint8List _oaepDecode(Uint8List encoded, int hashBits, int cekLength) {
+  final hashLength = hashBits ~/ 8;
+  if (encoded.length < 2 * hashLength + 2 + cekLength) {
     throw const JWEDecryptionFailed();
   }
   final maskedSeed = Uint8List.sublistView(encoded, 1, 1 + hashLength);
@@ -174,29 +209,18 @@ Uint8List _oaepDecode(Uint8List encoded, int hashBits) {
     _mgf1(seed, encoded.length - hashLength - 1, hashBits),
   );
   final expectedLabelHash = _hash(Uint8List(0), hashBits);
-  var valid =
-      constantTimeEquals(
-        Uint8List.sublistView(db, 0, hashLength),
-        expectedLabelHash,
-      )
-      ? 1
-      : 0;
-  var foundDelimiter = 0;
-  var messageStart = 0;
-  for (var i = hashLength; i < db.length; i++) {
-    final byte = db[i];
-    if (foundDelimiter == 0 && byte == 1) {
-      foundDelimiter = 1;
-      messageStart = i + 1;
-    } else if (foundDelimiter == 0 && byte != 0) {
-      valid = 0;
-    }
+  final delimiter = db.length - cekLength - 1;
+  var difference = encoded[0] | (db[delimiter] ^ 1);
+  for (var i = 0; i < hashLength; i++) {
+    difference |= db[i] ^ expectedLabelHash[i];
   }
-  if (foundDelimiter == 0) valid = 0;
-  if (valid == 0) {
+  for (var i = hashLength; i < delimiter; i++) {
+    difference |= db[i];
+  }
+  if (difference != 0) {
     throw const JWEDecryptionFailed();
   }
-  return Uint8List.sublistView(db, messageStart);
+  return Uint8List.sublistView(db, delimiter + 1);
 }
 
 Uint8List _mgf1(Uint8List seed, int length, int hashBits) {

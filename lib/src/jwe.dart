@@ -5,9 +5,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dose/src/base64url.dart';
+import 'package:dose/src/ec.dart';
 import 'package:dose/src/errors.dart';
 import 'package:dose/src/json.dart';
 import 'package:dose/src/jwe_crypto.dart';
+import 'package:dose/src/jwe_crypto_helpers.dart';
 import 'package:dose/src/keys.dart';
 import 'package:dose/src/types.dart';
 import 'package:dose/src/webcrypto_backend.dart';
@@ -66,7 +68,7 @@ final class Jwe {
   }) {
     final crypto = backend ?? WebCryptoBackend();
     _checkJweSupport(crypto, algorithm, encryption);
-    _checkJweKey(key, algorithm, encrypting: true);
+    _checkJweKey(key, algorithm, encryption, encrypting: true);
 
     final protectedHeader = <String, Object?>{
       'alg': algorithm.name,
@@ -87,6 +89,9 @@ final class Jwe {
   }
 
   /// Decrypts a compact or JSON-serialized JWE.
+  ///
+  /// Failed key recovery and failed content authentication both produce
+  /// [JWEDecryptionFailed].
   static Future<JweDecryptResult> decrypt(
     Object token, {
     required Set<JweAlgorithm> algorithms,
@@ -160,6 +165,7 @@ Future<JweDecryptResult> jweDecrypt(
 
 /// Builds a JWE JSON Serialization.
 final class JweJsonEncrypt {
+  /// Creates a flattened serialization for one recipient.
   new flattened(
     List<int> plaintext, {
     required JweAlgorithm this._algorithm,
@@ -168,6 +174,7 @@ final class JweJsonEncrypt {
        _plaintext = Uint8List.fromList(plaintext),
        _recipients = [];
 
+  /// Creates a general serialization with one or more recipients.
   new general(
     List<int> plaintext, {
     required this._encryption,
@@ -296,7 +303,12 @@ final class JweJsonEncrypt {
 
     for (final recipient in recipients) {
       _checkJweSupport(crypto, recipient.algorithm, _encryption);
-      _checkJweKey(recipient.key, recipient.algorithm, encrypting: true);
+      _checkJweKey(
+        recipient.key,
+        recipient.algorithm,
+        _encryption,
+        encrypting: true,
+      );
     }
     if (recipients.length > 1 &&
         recipients.any(
@@ -513,7 +525,7 @@ Future<JweDecryptResult> _decryptJwe(
     String() => token,
     Uint8List() => utf8.decode(token),
     List<int>() => utf8.decode(token),
-    _ => jsonEncode(_jsonValueFromToken(token)),
+    _ => keyResolver == null ? '' : _serializeJweForResolver(token),
   };
 
   final candidates = <_JweDecryptionCandidate>[];
@@ -592,50 +604,83 @@ Future<JweDecryptResult> _decryptJwe(
   }
 
   final aad = _jweAad(envelope.encodedProtected, envelope.encodedAad);
-  Exception? firstError;
+  late final iv = _decodeJweCiphertextMember(envelope.iv);
+  late final ciphertext = _decodeJweCiphertextMember(envelope.ciphertext);
+  late final tag = _decodeJweCiphertextMember(envelope.tag);
   for (final candidate in candidates) {
+    final DoseKey resolvedKey;
     try {
-      final resolvedKey =
+      resolvedKey =
           key ?? await keyResolver!(candidate.header, serializedToken);
-      _checkJweKey(resolvedKey, candidate.algorithm, encrypting: false);
+    } on Object {
+      continue;
+    }
+    try {
+      _checkJweKey(
+        resolvedKey,
+        candidate.algorithm,
+        candidate.encryption,
+        encrypting: false,
+      );
+    } on JWKInvalid {
+      if (key != null && candidates.length == 1) rethrow;
+      continue;
+    }
+
+    final cekLength = candidate.encryption.cekBits ~/ 8;
+    final fallbackCek = backend.randomBytes(cekLength);
+    Uint8List? recoveredCek;
+    try {
       final cek = await backend.decryptKey(
         algorithm: candidate.algorithm,
         encryption: candidate.encryption,
         key: resolvedKey,
-        encryptedKey: candidate.encryptedKey,
+        encryptedKey: _decodeJweCiphertextMember(candidate.encryptedKey),
         header: candidate.header,
       );
-      _checkContentKey(cek, candidate.encryption);
-      final plaintext = await backend.decryptContent(
-        encryption: candidate.encryption,
-        cek: cek,
-        ciphertext: envelope.ciphertext,
-        aad: aad,
-        iv: envelope.iv,
-        tag: envelope.tag,
-      );
-      return JweDecryptResult(
-        plaintext: plaintext,
-        protectedHeader: envelope.protectedHeader,
-        unprotectedHeader: {
-          ...envelope.unprotectedHeader,
-          ...candidate.recipientHeader,
-        },
-        header: candidate.header,
-        key: resolvedKey,
-        algorithm: candidate.algorithm,
-        encryption: candidate.encryption,
-        recipientIndex: candidate.index,
-      );
-    } on Exception catch (error) {
-      firstError ??= error;
+      if (cek.length == cekLength) recoveredCek = cek;
+    } on Object {
+      // Attacker-controlled unwrap inputs can trigger backend-specific errors.
+      // Authenticate with a random CEK, then discard the result.
     }
+    final Uint8List plaintext;
+    try {
+      plaintext = await backend.decryptContent(
+        encryption: candidate.encryption,
+        cek: recoveredCek ?? fallbackCek,
+        ciphertext: ciphertext,
+        aad: aad,
+        iv: iv,
+        tag: tag,
+      );
+    } on Object {
+      continue;
+    }
+    if (recoveredCek == null) continue;
+    return JweDecryptResult(
+      plaintext: plaintext,
+      protectedHeader: envelope.protectedHeader,
+      unprotectedHeader: {
+        ...envelope.unprotectedHeader,
+        ...candidate.recipientHeader,
+      },
+      header: candidate.header,
+      key: resolvedKey,
+      algorithm: candidate.algorithm,
+      encryption: candidate.encryption,
+      recipientIndex: candidate.index,
+    );
   }
 
-  if (candidates.length == 1 && firstError != null) {
-    throw firstError;
-  }
   throw const JWEDecryptionFailed();
+}
+
+String _serializeJweForResolver(Object token) {
+  try {
+    return jsonEncode(_jsonValueFromToken(token));
+  } on Object {
+    throw const JWEInvalid('JWE must contain JSON values');
+  }
 }
 
 Object _jsonValueFromToken(Object token) {
@@ -688,12 +733,12 @@ _JweEnvelope _parseCompactJwe(String token) {
     protectedHeader: protectedHeader,
     unprotectedHeader: const {},
     encodedAad: null,
-    iv: _decodeJweSegment(parts[2], 'initialization vector'),
-    ciphertext: _decodeJweSegment(parts[3], 'ciphertext'),
-    tag: _decodeJweSegment(parts[4], 'authentication tag'),
+    iv: parts[2],
+    ciphertext: parts[3],
+    tag: parts[4],
     recipients: [
       _JweRecipient(
-        encryptedKey: _decodeJweSegment(parts[1], 'encrypted key'),
+        encryptedKey: parts[1],
         header: const {},
         index: 0,
       ),
@@ -717,9 +762,6 @@ _JweEnvelope _parseJsonJwe(DoseJson json) {
   }
   if (aadValue is String) {
     _decodeJweSegment(aadValue, 'AAD');
-  }
-  if (ivValue is! String || ciphertextValue is! String || tagValue is! String) {
-    throw const JWEInvalid('JWE iv, ciphertext, and tag are required');
   }
   final unprotectedHeader = unprotectedValue == null
       ? <String, Object?>{}
@@ -760,9 +802,9 @@ _JweEnvelope _parseJsonJwe(DoseJson json) {
     protectedHeader: protectedHeader,
     unprotectedHeader: unprotectedHeader,
     encodedAad: aadValue as String?,
-    iv: _decodeJweSegment(ivValue, 'initialization vector'),
-    ciphertext: _decodeJweSegment(ciphertextValue, 'ciphertext'),
-    tag: _decodeJweSegment(tagValue, 'authentication tag'),
+    iv: ivValue,
+    ciphertext: ciphertextValue,
+    tag: tagValue,
     recipients: recipients,
   );
 }
@@ -772,18 +814,14 @@ _JweRecipient _parseJweRecipient(Object? value, int index) {
     throw const JWEInvalid('JWE recipient must be an object');
   }
   final recipient = _stringMap(value);
-  final encryptedKey = recipient['encrypted_key'];
   final header = recipient['header'];
-  if (encryptedKey != null && encryptedKey is! String) {
-    throw const JWEInvalid('JWE encrypted_key must be a string');
-  }
   if (header != null && header is! Map) {
     throw const JWEInvalid('JWE recipient header must be an object');
   }
   return _JweRecipient(
-    encryptedKey: encryptedKey == null
-        ? Uint8List(0)
-        : _decodeJweSegment(encryptedKey as String, 'encrypted key'),
+    encryptedKey: recipient.containsKey('encrypted_key')
+        ? recipient['encrypted_key']
+        : '',
     header: header == null ? const {} : _jsonObject(header, 'recipient header'),
     index: index,
   );
@@ -819,6 +857,11 @@ Uint8List _decodeJweSegment(String value, String label) {
   } on FormatException catch (error) {
     throw JWEInvalid('JWE $label is not valid base64url', cause: error);
   }
+}
+
+Uint8List _decodeJweCiphertextMember(Object? value) {
+  if (value is! String) throw const JWEDecryptionFailed();
+  return decodeBase64Url(value);
 }
 
 DoseHeader _mergeJweHeaders(
@@ -953,7 +996,8 @@ void _checkJweEncryptionSupport(
 
 void _checkJweKey(
   DoseKey key,
-  JweAlgorithm algorithm, {
+  JweAlgorithm algorithm,
+  JweEncryption encryption, {
   required bool encrypting,
 }) {
   if (key.keyType != algorithm.keyType) {
@@ -972,6 +1016,38 @@ void _checkJweKey(
     if (!key.keyOps.any(allowed.contains)) {
       throw const JWKInvalid('Key operations do not allow this JWE operation');
     }
+  }
+  switch (algorithm.family) {
+    case JweKeyManagementFamily.rsaOaep:
+      if (encrypting) {
+        validateRsaOaepPublicKey(key as RsaPublicKey);
+      } else if (key is RsaPrivateKey) {
+        validateRsaOaepPrivateKey(key);
+      } else {
+        throw const JWKInvalid('JWE decryption requires an RSA private key');
+      }
+    case JweKeyManagementFamily.ecdhEs:
+    case JweKeyManagementFamily.ecdhEsKw:
+      if (encrypting) {
+        validateEcPublicKey(key as EcPublicKey);
+      } else if (key is EcPrivateKey) {
+        validateEcPrivateKey(key);
+      } else {
+        throw const JWKInvalid('JWE decryption requires an EC private key');
+      }
+    case JweKeyManagementFamily.direct:
+    case JweKeyManagementFamily.aesKw:
+    case JweKeyManagementFamily.aesGcmKw:
+      final bits = algorithm == JweAlgorithm.dir
+          ? encryption.cekBits
+          : algorithm.keyBits;
+      if ((key as OctetKey).bytes.length * 8 != bits) {
+        throw JWKInvalid('${algorithm.name} requires a $bits-bit key');
+      }
+    case JweKeyManagementFamily.pbes2:
+      if ((key as OctetKey).bytes.isEmpty) {
+        throw const JWKInvalid('PBES2 requires a non-empty password');
+      }
   }
 }
 
@@ -994,14 +1070,6 @@ Set<String> _allowedJweKeyOps(
           ? {'deriveKey', 'deriveBits', 'wrapKey', 'encrypt'}
           : {'deriveKey', 'deriveBits', 'unwrapKey', 'decrypt'},
   };
-}
-
-void _checkContentKey(Uint8List cek, JweEncryption encryption) {
-  if (cek.length * 8 != encryption.cekBits) {
-    throw JWEInvalid(
-      'JWE content-encryption key must be ${encryption.cekBits} bits',
-    );
-  }
 }
 
 bool _usesDirectCek(JweAlgorithm algorithm) {
@@ -1035,7 +1103,7 @@ final class _JweRecipient {
     required this.index,
   });
 
-  final Uint8List encryptedKey;
+  final Object? encryptedKey;
   final DoseHeader header;
   final int index;
 }
@@ -1056,9 +1124,9 @@ final class _JweEnvelope {
   final DoseHeader protectedHeader;
   final DoseHeader unprotectedHeader;
   final String? encodedAad;
-  final Uint8List iv;
-  final Uint8List ciphertext;
-  final Uint8List tag;
+  final Object? iv;
+  final Object? ciphertext;
+  final Object? tag;
   final List<_JweRecipient> recipients;
 }
 
@@ -1076,6 +1144,6 @@ final class _JweDecryptionCandidate {
   final JweAlgorithm algorithm;
   final JweEncryption encryption;
   final DoseHeader header;
-  final Uint8List encryptedKey;
+  final Object? encryptedKey;
   final DoseHeader recipientHeader;
 }
