@@ -1,5 +1,6 @@
+// ignore_for_file: avoid_print
+
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dose/dose.dart';
 
@@ -17,7 +18,7 @@ Future<void> main() async {
     key: signingKey,
     algorithms: {JwsAlgorithm.hs256},
   );
-  stdout.writeln('JWT subject: ${jwt.payload['sub']}');
+  print('JWT subject: ${jwt.payload['sub']}');
 
   // Use the JWS JSON serialization for an arbitrary payload.
   final jws = await JwsJsonSign.flattened(utf8.encode('hello'))
@@ -28,7 +29,7 @@ Future<void> main() async {
     key: signingKey,
     algorithms: {JwsAlgorithm.hs256},
   );
-  stdout.writeln('JWS payload: ${utf8.decode(verifiedJws.payload)}');
+  print('JWS payload: ${utf8.decode(verifiedJws.payload)}');
 
   // Encrypt and decrypt a compact JWE.
   final encryptionKey = generateSecret(256, use: 'enc');
@@ -44,5 +45,5 @@ Future<void> main() async {
     algorithms: {JweAlgorithm.dir},
     encryptions: {JweEncryption.a256gcm},
   );
-  stdout.writeln('JWE plaintext: ${utf8.decode(decrypted.plaintext)}');
+  print('JWE plaintext: ${utf8.decode(decrypted.plaintext)}');
 }

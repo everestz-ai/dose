@@ -44,8 +44,7 @@ abstract interface class CryptoBackend {
   Uint8List randomBytes(int length);
 }
 
-/// Portable crypto backend based on `package:pointycastle` and
-/// `package:crypto`.
+/// Portable crypto backend based on PointyCastle and `package:crypto`.
 final class PointyCastleCryptoBackend
     implements CryptoBackend, JweCryptoBackend {
   /// Creates the backend.

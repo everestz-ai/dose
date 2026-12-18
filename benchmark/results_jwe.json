@@ -3,180 +3,180 @@
     "library": "dose",
     "algorithm": "dir+A128GCM",
     "operation": "encrypt",
-    "iterations": 208160,
-    "elapsed_us": 1500005,
-    "avg_us": 7.206019408147578,
-    "ops_per_second": 138772.87075709747
+    "iterations": 121986,
+    "elapsed_us": 1500004,
+    "avg_us": 12.296525830833046,
+    "ops_per_second": 81323.7831365783
   },
   {
     "library": "dose",
     "algorithm": "dir+A128GCM",
     "operation": "decrypt",
-    "iterations": 240051,
-    "elapsed_us": 1500002,
-    "avg_us": 6.2486804887294785,
-    "ops_per_second": 160033.78662161785
+    "iterations": 139046,
+    "elapsed_us": 1500009,
+    "avg_us": 10.787861570990895,
+    "ops_per_second": 92696.77715267042
   },
   {
     "library": "jose",
     "algorithm": "dir+A128GCM",
     "operation": "encrypt",
-    "iterations": 17377,
-    "elapsed_us": 1500052,
-    "avg_us": 86.32399148299476,
-    "ops_per_second": 11584.265078810602
+    "iterations": 9312,
+    "elapsed_us": 1500165,
+    "avg_us": 161.10019329896906,
+    "ops_per_second": 6207.317195108538
   },
   {
     "library": "jose",
     "algorithm": "dir+A128GCM",
     "operation": "decrypt",
-    "iterations": 19018,
-    "elapsed_us": 1500054,
-    "avg_us": 78.87548638132296,
-    "ops_per_second": 12678.210251097627
+    "iterations": 9811,
+    "elapsed_us": 1500074,
+    "avg_us": 152.8971562531852,
+    "ops_per_second": 6540.344009695522
   },
   {
     "library": "dose",
     "algorithm": "dir+A128CBC-HS256",
     "operation": "encrypt",
-    "iterations": 125016,
-    "elapsed_us": 1500002,
-    "avg_us": 11.9984801945351,
-    "ops_per_second": 83343.88887481483
-  },
-  {
-    "library": "dose",
-    "algorithm": "dir+A128CBC-HS256",
-    "operation": "decrypt",
-    "iterations": 120734,
-    "elapsed_us": 1500046,
-    "avg_us": 12.424387496479865,
-    "ops_per_second": 80486.8650694712
-  },
-  {
-    "library": "jose",
-    "algorithm": "dir+A128CBC-HS256",
-    "operation": "encrypt",
-    "iterations": 48806,
+    "iterations": 68468,
     "elapsed_us": 1500018,
-    "avg_us": 30.734294963733966,
-    "ops_per_second": 32536.942890018654
+    "avg_us": 21.90830753052521,
+    "ops_per_second": 45644.785595906185
+  },
+  {
+    "library": "dose",
+    "algorithm": "dir+A128CBC-HS256",
+    "operation": "decrypt",
+    "iterations": 67844,
+    "elapsed_us": 1500003,
+    "avg_us": 22.10958964683686,
+    "ops_per_second": 45229.24287484759
+  },
+  {
+    "library": "jose",
+    "algorithm": "dir+A128CBC-HS256",
+    "operation": "encrypt",
+    "iterations": 30040,
+    "elapsed_us": 1500008,
+    "avg_us": 49.93368841544607,
+    "ops_per_second": 20026.559858347424
   },
   {
     "library": "jose",
     "algorithm": "dir+A128CBC-HS256",
     "operation": "decrypt",
-    "iterations": 55525,
-    "elapsed_us": 1500001,
-    "avg_us": 27.014876181900046,
-    "ops_per_second": 37016.64198890534
+    "iterations": 30948,
+    "elapsed_us": 1500018,
+    "avg_us": 48.46898022489337,
+    "ops_per_second": 20631.752418970973
   },
   {
     "library": "dose",
     "algorithm": "A256KW+A256GCM",
     "operation": "encrypt",
-    "iterations": 51869,
-    "elapsed_us": 1500008,
-    "avg_us": 28.919161734369276,
-    "ops_per_second": 34579.148911205804
+    "iterations": 35022,
+    "elapsed_us": 1500002,
+    "avg_us": 42.830278110901716,
+    "ops_per_second": 23347.96886937484
   },
   {
     "library": "dose",
     "algorithm": "A256KW+A256GCM",
     "operation": "decrypt",
-    "iterations": 56312,
-    "elapsed_us": 1500022,
-    "avg_us": 26.637697116067624,
-    "ops_per_second": 37540.78273518655
+    "iterations": 37549,
+    "elapsed_us": 1500024,
+    "avg_us": 39.948440704146584,
+    "ops_per_second": 25032.26615040826
   },
   {
     "library": "jose",
     "algorithm": "A256KW+A256GCM",
     "operation": "encrypt",
-    "iterations": 12198,
-    "elapsed_us": 1500091,
-    "avg_us": 122.97843908837514,
-    "ops_per_second": 8131.506688594225
+    "iterations": 7043,
+    "elapsed_us": 1500026,
+    "avg_us": 212.9811160017038,
+    "ops_per_second": 4695.251948966218
   },
   {
     "library": "jose",
     "algorithm": "A256KW+A256GCM",
     "operation": "decrypt",
-    "iterations": 12701,
-    "elapsed_us": 1500085,
-    "avg_us": 118.10762932052594,
-    "ops_per_second": 8466.853544965785
+    "iterations": 6979,
+    "elapsed_us": 1500106,
+    "avg_us": 214.94569422553374,
+    "ops_per_second": 4652.337901454964
   },
   {
     "library": "dose",
     "algorithm": "RSA-OAEP-256+A256GCM",
     "operation": "encrypt",
-    "iterations": 63033,
-    "elapsed_us": 1500019,
-    "avg_us": 23.797360112956707,
-    "ops_per_second": 42021.46772807545
+    "iterations": 28029,
+    "elapsed_us": 1500003,
+    "avg_us": 53.5161083163866,
+    "ops_per_second": 18685.962628074743
   },
   {
     "library": "dose",
     "algorithm": "RSA-OAEP-256+A256GCM",
     "operation": "decrypt",
-    "iterations": 3703,
-    "elapsed_us": 1500351,
-    "avg_us": 405.17175263300027,
-    "ops_per_second": 2468.089133809355
+    "iterations": 1341,
+    "elapsed_us": 1501073,
+    "avg_us": 1119.3683818046234,
+    "ops_per_second": 893.3609491343859
   },
   {
     "library": "jose",
     "algorithm": "RSA-OAEP-256+A256GCM",
     "operation": "encrypt",
-    "iterations": 7763,
-    "elapsed_us": 1500022,
-    "avg_us": 193.22710292412728,
-    "ops_per_second": 5175.2574295577
+    "iterations": 3847,
+    "elapsed_us": 1500202,
+    "avg_us": 389.9667273199896,
+    "ops_per_second": 2564.321338059808
   },
   {
     "library": "jose",
     "algorithm": "RSA-OAEP-256+A256GCM",
     "operation": "decrypt",
-    "iterations": 927,
-    "elapsed_us": 1500102,
-    "avg_us": 1618.2330097087379,
-    "ops_per_second": 617.9579788574376
+    "iterations": 289,
+    "elapsed_us": 1503628,
+    "avg_us": 5202.865051903114,
+    "ops_per_second": 192.20179459281152
   },
   {
     "library": "dose",
     "algorithm": "RSA-OAEP+A128CBC-HS256",
     "operation": "encrypt",
-    "iterations": 49611,
+    "iterations": 23369,
     "elapsed_us": 1500013,
-    "avg_us": 30.235492128761766,
-    "ops_per_second": 33073.71336115087
+    "avg_us": 64.188155248406,
+    "ops_per_second": 15579.198313614615
   },
   {
     "library": "dose",
     "algorithm": "RSA-OAEP+A128CBC-HS256",
     "operation": "decrypt",
-    "iterations": 3751,
-    "elapsed_us": 1500172,
-    "avg_us": 399.9392162090109,
-    "ops_per_second": 2500.3799564316623
+    "iterations": 1262,
+    "elapsed_us": 1500430,
+    "avg_us": 1188.930269413629,
+    "ops_per_second": 841.0922202302007
   },
   {
     "library": "jose",
     "algorithm": "RSA-OAEP+A128CBC-HS256",
     "operation": "encrypt",
-    "iterations": 14434,
-    "elapsed_us": 1500083,
-    "avg_us": 103.92704724954967,
-    "ops_per_second": 9622.134241905282
+    "iterations": 6374,
+    "elapsed_us": 1500133,
+    "avg_us": 235.35189833699403,
+    "ops_per_second": 4248.956592515464
   },
   {
     "library": "jose",
     "algorithm": "RSA-OAEP+A128CBC-HS256",
     "operation": "decrypt",
-    "iterations": 934,
-    "elapsed_us": 1501201,
-    "avg_us": 1607.2815845824412,
-    "ops_per_second": 622.1685170739961
+    "iterations": 298,
+    "elapsed_us": 1501140,
+    "avg_us": 5037.38255033557,
+    "ops_per_second": 198.515794662723
   }
 ]

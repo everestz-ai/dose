@@ -138,18 +138,19 @@ comparisons with the Dart `jose` package and `dart_jsonwebtoken`.
 
 ## Benchmarks
 
-Reference run on Windows x64 with an Intel Core i7-13700K, Dart 3.15.0-214.0.dev,
-`jose` 0.3.8 (Dart), and `dart_jsonwebtoken` 3.4.2. Each operation was measured
-for 1.5 seconds with warmed keys and identical payloads/tokens.
+AOT reference run on December 18, 2026, on Windows 11 x64 with an Intel Core
+i7-13700K, Dart 3.15.0-214.0.dev, `jose` 0.3.8 (Dart), and
+`dart_jsonwebtoken` 3.4.2. Each operation was measured for 1.5 seconds with
+warmed keys and identical payloads and verification tokens.
 
 | Algorithm | Operation | dose | jose (Dart) | dart_jsonwebtoken |
 |---|---|---:|---:|---:|
-| HS256 | sign | **211,299** | 58,052 | 60,285 |
-| HS256 | verify | **250,934** | 47,981 | 63,586 |
-| RS256 | sign | **2,696** | 678 | 829 |
-| RS256 | verify | **57,615** | 14,508 | 16,152 |
-| ES256 | sign | **24,744** | 297 | 301 |
-| ES256 | verify | **13,942** | 208 | 209 |
+| HS256 | sign | **116,040** | 32,725 | 35,638 |
+| HS256 | verify | **137,966** | 25,408 | 37,563 |
+| RS256 | sign | **892** | 201 | 286 |
+| RS256 | verify | **21,994** | 5,363 | 5,948 |
+| ES256 | sign | **13,243** | 124 | 127 |
+| ES256 | verify | **7,443** | 87 | 87 |
 
 Numbers are operations per second; higher is better. In this run, `dose` led
 every measured case.

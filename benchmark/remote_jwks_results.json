@@ -1,54 +1,54 @@
 {
-  "timestamp": "2026-12-18T10:19:33.222781Z",
+  "timestamp": "2026-12-18T15:40:52.719329Z",
   "transport": "MockClient (CPU only; network and TLS excluded)",
   "cold": [
     {
       "keys": 1,
-      "microseconds_per_op": 15.91
+      "microseconds_per_op": 91.4
     },
     {
       "keys": 10,
-      "microseconds_per_op": 60.085
+      "microseconds_per_op": 739.275
     },
     {
       "keys": 100,
-      "microseconds_per_op": 533.605
+      "microseconds_per_op": 7129.6
     },
     {
       "keys": 1000,
-      "microseconds_per_op": 6220.675
+      "microseconds_per_op": 74714.855
     }
   ],
   "warm": [
     {
       "keys": 1,
-      "microseconds_per_op": 0.4285,
-      "ops_per_second": 2333722.287047841
+      "microseconds_per_op": 0.538,
+      "ops_per_second": 1858736.0594795537
     },
     {
       "keys": 10,
-      "microseconds_per_op": 0.5055,
-      "ops_per_second": 1978239.3669634028
+      "microseconds_per_op": 0.659,
+      "ops_per_second": 1517450.6828528072
     },
     {
       "keys": 100,
-      "microseconds_per_op": 1.3,
-      "ops_per_second": 769230.7692307692
+      "microseconds_per_op": 2.4865,
+      "ops_per_second": 402171.72732756886
     },
     {
       "keys": 1000,
-      "microseconds_per_op": 7.691,
-      "ops_per_second": 130022.1037576388
+      "microseconds_per_op": 13.4445,
+      "ops_per_second": 74379.85793447135
     }
   ],
   "end_to_end": {
-    "jwt_verify_remote_jwks_us_per_op": 72.325,
-    "jwt_verify_static_key_us_per_op": 72.694,
-    "resolver_overhead_us_per_op": -0.3689999999999998
+    "jwt_verify_remote_jwks_us_per_op": 133.601,
+    "jwt_verify_static_key_us_per_op": 130.613,
+    "resolver_overhead_us_per_op": 2.9879999999999995
   },
   "single_flight": {
     "concurrent_resolutions": 100,
     "http_requests": 1,
-    "elapsed_milliseconds": 15
+    "elapsed_milliseconds": 20
   }
 }

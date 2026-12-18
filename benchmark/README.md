@@ -70,16 +70,16 @@ Reference results (AOT, Windows x64, December 2026):
 
 | Algorithm | Operation | dose ops/s | jose (Dart) ops/s | dose / jose |
 |---|---|---:|---:|---:|
-| dir+A128GCM | encrypt | 138,773 | 11,584 | 11.98x |
-| dir+A128GCM | decrypt | 160,034 | 12,678 | 12.62x |
-| dir+A128CBC-HS256 | encrypt | 83,344 | 32,537 | 2.56x |
-| dir+A128CBC-HS256 | decrypt | 80,487 | 37,017 | 2.17x |
-| A256KW+A256GCM | encrypt | 34,579 | 8,132 | 4.25x |
-| A256KW+A256GCM | decrypt | 37,541 | 8,467 | 4.43x |
-| RSA-OAEP-256+A256GCM | encrypt | 42,021 | 5,175 | 8.12x |
-| RSA-OAEP-256+A256GCM | decrypt | 2,468 | 618 | 3.99x |
-| RSA-OAEP+A128CBC-HS256 | encrypt | 33,074 | 9,622 | 3.44x |
-| RSA-OAEP+A128CBC-HS256 | decrypt | 2,500 | 622 | 4.02x |
+| dir+A128GCM | encrypt | 81,324 | 6,207 | 13.10x |
+| dir+A128GCM | decrypt | 92,697 | 6,540 | 14.17x |
+| dir+A128CBC-HS256 | encrypt | 45,645 | 20,027 | 2.28x |
+| dir+A128CBC-HS256 | decrypt | 45,229 | 20,632 | 2.19x |
+| A256KW+A256GCM | encrypt | 23,348 | 4,695 | 4.97x |
+| A256KW+A256GCM | decrypt | 25,032 | 4,652 | 5.38x |
+| RSA-OAEP-256+A256GCM | encrypt | 18,686 | 2,564 | 7.29x |
+| RSA-OAEP-256+A256GCM | decrypt | 893 | 192 | 4.65x |
+| RSA-OAEP+A128CBC-HS256 | encrypt | 15,579 | 4,249 | 3.67x |
+| RSA-OAEP+A128CBC-HS256 | decrypt | 841 | 199 | 4.23x |
 
 A separate three-run before/after comparison of the P0 security remediation
 found median throughput changes between -2.8% and +0.8%, within normal
@@ -112,14 +112,14 @@ Reference run (AOT, same machine as below, median of 5 batches):
 
 | Keys | Cold fetch + parse | Warm resolve | Warm ops/s |
 | ---: | ---: | ---: | ---: |
-| 1 | 15.9 µs | 0.43 µs | 2.33M |
-| 10 | 60.1 µs | 0.51 µs | 1.98M |
-| 100 | 533.6 µs | 1.30 µs | 0.77M |
-| 1000 | 6.22 ms | 7.69 µs | 0.13M |
+| 1 | 91.40 µs | 0.54 µs | 1,858,736 |
+| 10 | 739.27 µs | 0.66 µs | 1,517,451 |
+| 100 | 7.13 ms | 2.49 µs | 402,172 |
+| 1000 | 74.71 ms | 13.44 µs | 74,380 |
 
-`jwtVerify` with a warm `RemoteJwks` resolver was about 72 µs/op versus 73
-µs/op with a static key, so the resolver overhead is within measurement noise.
-100 concurrent cold resolutions produced one HTTP request.
+`jwtVerify` with a warm `RemoteJwks` resolver took 133.60 µs/op versus
+130.61 µs/op with a static key. 100 concurrent cold resolutions produced
+one HTTP request.
 
 ## Reference run
 
