@@ -1,5 +1,5 @@
 ---
-name: dose
+name: dose-setup
 description: >-
   Integrate the experimental `dose` Dart library for JWS, JWE, signed and
   encrypted JWTs into Dart or Flutter projects. Use when the user asks to sign,
