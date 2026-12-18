@@ -1,0 +1,11 @@
+name: dose_benchmark
+publish_to: none
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  dart_jsonwebtoken: ^3.4.2
+  dose:
+    path: ../
+  http: ^1.7.0
+  jose: ^0.3.8

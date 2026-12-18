@@ -1,0 +1,164 @@
+[
+  {
+    "library": "dose",
+    "algorithm": "HS256",
+    "operation": "sign",
+    "iterations": 316949,
+    "elapsed_us": 1500001,
+    "avg_us": 4.732625753670149,
+    "ops_per_second": 211299.19246720502
+  },
+  {
+    "library": "dose",
+    "algorithm": "HS256",
+    "operation": "verify",
+    "iterations": 376401,
+    "elapsed_us": 1500001,
+    "avg_us": 3.9851142797176418,
+    "ops_per_second": 250933.8327107782
+  },
+  {
+    "library": "dose",
+    "algorithm": "RS256",
+    "operation": "sign",
+    "iterations": 4044,
+    "elapsed_us": 1500012,
+    "avg_us": 370.92284866468844,
+    "ops_per_second": 2695.9784321725424
+  },
+  {
+    "library": "dose",
+    "algorithm": "RS256",
+    "operation": "verify",
+    "iterations": 86422,
+    "elapsed_us": 1500000,
+    "avg_us": 17.356691583161695,
+    "ops_per_second": 57614.666666666664
+  },
+  {
+    "library": "dose",
+    "algorithm": "ES256",
+    "operation": "sign",
+    "iterations": 37117,
+    "elapsed_us": 1500015,
+    "avg_us": 40.413153002667244,
+    "ops_per_second": 24744.41922247444
+  },
+  {
+    "library": "dose",
+    "algorithm": "ES256",
+    "operation": "verify",
+    "iterations": 20913,
+    "elapsed_us": 1500043,
+    "avg_us": 71.72777698082533,
+    "ops_per_second": 13941.60034079023
+  },
+  {
+    "library": "jose",
+    "algorithm": "HS256",
+    "operation": "sign",
+    "iterations": 87078,
+    "elapsed_us": 1500001,
+    "avg_us": 17.22594685224741,
+    "ops_per_second": 58051.96129869247
+  },
+  {
+    "library": "jose",
+    "algorithm": "HS256",
+    "operation": "verify",
+    "iterations": 71971,
+    "elapsed_us": 1500003,
+    "avg_us": 20.841769601645108,
+    "ops_per_second": 47980.57070552526
+  },
+  {
+    "library": "jose",
+    "algorithm": "RS256",
+    "operation": "sign",
+    "iterations": 1018,
+    "elapsed_us": 1500645,
+    "avg_us": 1474.1110019646364,
+    "ops_per_second": 678.3749654315311
+  },
+  {
+    "library": "jose",
+    "algorithm": "RS256",
+    "operation": "verify",
+    "iterations": 21763,
+    "elapsed_us": 1500031,
+    "avg_us": 68.92574553140652,
+    "ops_per_second": 14508.366827085574
+  },
+  {
+    "library": "jose",
+    "algorithm": "ES256",
+    "operation": "sign",
+    "iterations": 445,
+    "elapsed_us": 1500474,
+    "avg_us": 3371.8516853932583,
+    "ops_per_second": 296.5729496145885
+  },
+  {
+    "library": "jose",
+    "algorithm": "ES256",
+    "operation": "verify",
+    "iterations": 313,
+    "elapsed_us": 1502617,
+    "avg_us": 4800.693290734825,
+    "ops_per_second": 208.30324693518043
+  },
+  {
+    "library": "dart_jsonwebtoken",
+    "algorithm": "HS256",
+    "operation": "sign",
+    "iterations": 90428,
+    "elapsed_us": 1500014,
+    "avg_us": 16.587937364533108,
+    "ops_per_second": 60284.770675473694
+  },
+  {
+    "library": "dart_jsonwebtoken",
+    "algorithm": "HS256",
+    "operation": "verify",
+    "iterations": 95380,
+    "elapsed_us": 1500006,
+    "avg_us": 15.726630320821975,
+    "ops_per_second": 63586.412321017386
+  },
+  {
+    "library": "dart_jsonwebtoken",
+    "algorithm": "RS256",
+    "operation": "sign",
+    "iterations": 1244,
+    "elapsed_us": 1500084,
+    "avg_us": 1205.855305466238,
+    "ops_per_second": 829.2868932673103
+  },
+  {
+    "library": "dart_jsonwebtoken",
+    "algorithm": "RS256",
+    "operation": "verify",
+    "iterations": 24228,
+    "elapsed_us": 1500006,
+    "avg_us": 61.91208519068846,
+    "ops_per_second": 16151.93539225843
+  },
+  {
+    "library": "dart_jsonwebtoken",
+    "algorithm": "ES256",
+    "operation": "sign",
+    "iterations": 452,
+    "elapsed_us": 1501403,
+    "avg_us": 3321.6880530973453,
+    "ops_per_second": 301.0517495968771
+  },
+  {
+    "library": "dart_jsonwebtoken",
+    "algorithm": "ES256",
+    "operation": "verify",
+    "iterations": 315,
+    "elapsed_us": 1504154,
+    "avg_us": 4775.092063492063,
+    "ops_per_second": 209.42004608570664
+  }
+]

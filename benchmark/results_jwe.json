@@ -1,0 +1,182 @@
+[
+  {
+    "library": "dose",
+    "algorithm": "dir+A128GCM",
+    "operation": "encrypt",
+    "iterations": 210501,
+    "elapsed_us": 1500004,
+    "avg_us": 7.12587588657536,
+    "ops_per_second": 140333.62577699794
+  },
+  {
+    "library": "dose",
+    "algorithm": "dir+A128GCM",
+    "operation": "decrypt",
+    "iterations": 343534,
+    "elapsed_us": 1500002,
+    "avg_us": 4.366385859914884,
+    "ops_per_second": 229022.36130351826
+  },
+  {
+    "library": "jose",
+    "algorithm": "dir+A128GCM",
+    "operation": "encrypt",
+    "iterations": 17216,
+    "elapsed_us": 1500067,
+    "avg_us": 87.13214451672863,
+    "ops_per_second": 11476.820702008643
+  },
+  {
+    "library": "jose",
+    "algorithm": "dir+A128GCM",
+    "operation": "decrypt",
+    "iterations": 18694,
+    "elapsed_us": 1500035,
+    "avg_us": 80.24152134374665,
+    "ops_per_second": 12462.375877896182
+  },
+  {
+    "library": "dose",
+    "algorithm": "dir+A128CBC-HS256",
+    "operation": "encrypt",
+    "iterations": 127722,
+    "elapsed_us": 1500009,
+    "avg_us": 11.744327523840841,
+    "ops_per_second": 85147.48911506531
+  },
+  {
+    "library": "dose",
+    "algorithm": "dir+A128CBC-HS256",
+    "operation": "decrypt",
+    "iterations": 147858,
+    "elapsed_us": 1500003,
+    "avg_us": 10.144889015136144,
+    "ops_per_second": 98571.8028563943
+  },
+  {
+    "library": "jose",
+    "algorithm": "dir+A128CBC-HS256",
+    "operation": "encrypt",
+    "iterations": 56229,
+    "elapsed_us": 1500009,
+    "avg_us": 26.676786000106706,
+    "ops_per_second": 37485.77508534949
+  },
+  {
+    "library": "jose",
+    "algorithm": "dir+A128CBC-HS256",
+    "operation": "decrypt",
+    "iterations": 59563,
+    "elapsed_us": 1500003,
+    "avg_us": 25.18346960361298,
+    "ops_per_second": 39708.587249492164
+  },
+  {
+    "library": "dose",
+    "algorithm": "A256KW+A256GCM",
+    "operation": "encrypt",
+    "iterations": 55938,
+    "elapsed_us": 1500006,
+    "avg_us": 26.815510028960635,
+    "ops_per_second": 37291.85083259667
+  },
+  {
+    "library": "dose",
+    "algorithm": "A256KW+A256GCM",
+    "operation": "decrypt",
+    "iterations": 65413,
+    "elapsed_us": 1500011,
+    "avg_us": 22.931389784905143,
+    "ops_per_second": 43608.34687212294
+  },
+  {
+    "library": "jose",
+    "algorithm": "A256KW+A256GCM",
+    "operation": "encrypt",
+    "iterations": 12482,
+    "elapsed_us": 1500019,
+    "avg_us": 120.17457138279121,
+    "ops_per_second": 8321.227931112873
+  },
+  {
+    "library": "jose",
+    "algorithm": "A256KW+A256GCM",
+    "operation": "decrypt",
+    "iterations": 12855,
+    "elapsed_us": 1500044,
+    "avg_us": 116.68953714507974,
+    "ops_per_second": 8569.748620707125
+  },
+  {
+    "library": "dose",
+    "algorithm": "RSA-OAEP-256+A256GCM",
+    "operation": "encrypt",
+    "iterations": 63848,
+    "elapsed_us": 1500005,
+    "avg_us": 23.493374890364617,
+    "ops_per_second": 42565.19144936184
+  },
+  {
+    "library": "dose",
+    "algorithm": "RSA-OAEP-256+A256GCM",
+    "operation": "decrypt",
+    "iterations": 4078,
+    "elapsed_us": 1500200,
+    "avg_us": 367.87641000490436,
+    "ops_per_second": 2718.3042261031865
+  },
+  {
+    "library": "jose",
+    "algorithm": "RSA-OAEP-256+A256GCM",
+    "operation": "encrypt",
+    "iterations": 8119,
+    "elapsed_us": 1500009,
+    "avg_us": 184.75292523709817,
+    "ops_per_second": 5412.634190861521
+  },
+  {
+    "library": "jose",
+    "algorithm": "RSA-OAEP-256+A256GCM",
+    "operation": "decrypt",
+    "iterations": 935,
+    "elapsed_us": 1500334,
+    "avg_us": 1604.6352941176472,
+    "ops_per_second": 623.1945686760415
+  },
+  {
+    "library": "dose",
+    "algorithm": "RSA-OAEP+A128CBC-HS256",
+    "operation": "encrypt",
+    "iterations": 53069,
+    "elapsed_us": 1500002,
+    "avg_us": 28.26512653338107,
+    "ops_per_second": 35379.286160951786
+  },
+  {
+    "library": "dose",
+    "algorithm": "RSA-OAEP+A128CBC-HS256",
+    "operation": "decrypt",
+    "iterations": 3996,
+    "elapsed_us": 1500294,
+    "avg_us": 375.44894894894895,
+    "ops_per_second": 2663.4779583201694
+  },
+  {
+    "library": "jose",
+    "algorithm": "RSA-OAEP+A128CBC-HS256",
+    "operation": "encrypt",
+    "iterations": 14873,
+    "elapsed_us": 1500047,
+    "avg_us": 100.85705641094602,
+    "ops_per_second": 9915.022662623238
+  },
+  {
+    "library": "jose",
+    "algorithm": "RSA-OAEP+A128CBC-HS256",
+    "operation": "decrypt",
+    "iterations": 978,
+    "elapsed_us": 1500333,
+    "avg_us": 1534.0828220858896,
+    "ops_per_second": 651.855288126036
+  }
+]

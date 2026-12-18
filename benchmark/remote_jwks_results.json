@@ -1,0 +1,54 @@
+{
+  "timestamp": "2026-12-18T10:19:33.222781Z",
+  "transport": "MockClient (CPU only; network and TLS excluded)",
+  "cold": [
+    {
+      "keys": 1,
+      "microseconds_per_op": 15.91
+    },
+    {
+      "keys": 10,
+      "microseconds_per_op": 60.085
+    },
+    {
+      "keys": 100,
+      "microseconds_per_op": 533.605
+    },
+    {
+      "keys": 1000,
+      "microseconds_per_op": 6220.675
+    }
+  ],
+  "warm": [
+    {
+      "keys": 1,
+      "microseconds_per_op": 0.4285,
+      "ops_per_second": 2333722.287047841
+    },
+    {
+      "keys": 10,
+      "microseconds_per_op": 0.5055,
+      "ops_per_second": 1978239.3669634028
+    },
+    {
+      "keys": 100,
+      "microseconds_per_op": 1.3,
+      "ops_per_second": 769230.7692307692
+    },
+    {
+      "keys": 1000,
+      "microseconds_per_op": 7.691,
+      "ops_per_second": 130022.1037576388
+    }
+  ],
+  "end_to_end": {
+    "jwt_verify_remote_jwks_us_per_op": 72.325,
+    "jwt_verify_static_key_us_per_op": 72.694,
+    "resolver_overhead_us_per_op": -0.3689999999999998
+  },
+  "single_flight": {
+    "concurrent_resolutions": 100,
+    "http_requests": 1,
+    "elapsed_milliseconds": 15
+  }
+}
